@@ -1,0 +1,100 @@
+*opencode.nvim*  通过 tmux 将代码上下文发送到 OpenCode
+
+==============================================================================
+CONTENTS                                                  *opencode-contents*
+
+  1. 简介 ......................................... |opencode-intro|
+  2. 安装 ......................................... |opencode-install|
+  3. 配置 ......................................... |opencode-setup|
+  4. 默认快捷键 ................................... |opencode-keymaps|
+  5. API .......................................... |opencode-api|
+
+==============================================================================
+1. 简介                                                    *opencode-intro*
+
+opencode.nvim 将当前编辑器上下文（函数、文件、选区、诊断、Git Diff）通过
+tmux paste-buffer 发送到同一 tmux 窗口内运行的 OpenCode pane。
+
+==============================================================================
+2. 安装                                                  *opencode-install*
+
+使用 lazy.nvim: >lua
+  {
+    "your-github-user/opencode.nvim",
+    dependencies = { "nvim-treesitter/nvim-treesitter" },
+    opts = {},   -- 使用默认配置
+  }
+<
+
+使用 packer.nvim: >lua
+  use {
+    "your-github-user/opencode.nvim",
+    requires = { "nvim-treesitter/nvim-treesitter" },
+    config = function()
+      require("opencode").setup()
+    end,
+  }
+<
+
+==============================================================================
+3. 配置                                                    *opencode-setup*
+
+调用 `require("opencode").setup(opts)` 传入选项表，所有字段均可选。
+
+默认值: >lua
+  require("opencode").setup({
+    -- tmux pane 中匹配的进程名（大小写不敏感）
+    process_name = "OpenCode",
+
+    keymaps = {
+      ask_function  = "<leader>aq",  -- 询问当前函数（带输入框）
+      ask_file      = "<leader>aa",  -- 询问整个文件（带输入框）
+      ask_selection = "<leader>as",  -- 询问选区（Visual 模式，带输入框）
+      explain       = "<leader>ae",  -- 快速解释函数
+      fix_diag      = "<leader>ad",  -- 修复诊断错误
+      review_diff   = "<leader>ag",  -- 审查 Git Diff
+    },
+  })
+<
+
+将某个快捷键设为 `false` 可禁用它: >lua
+  require("opencode").setup({
+    keymaps = {
+      review_diff = false,   -- 禁用 git diff 审查
+    },
+  })
+<
+
+==============================================================================
+4. 默认快捷键                                            *opencode-keymaps*
+
+Normal 模式:
+  <leader>aq   询问当前函数（弹出输入框）
+  <leader>aa   询问整个文件（弹出输入框）
+  <leader>ae   快速解释当前函数
+  <leader>ad   发送当前 buffer 的所有诊断错误
+  <leader>ag   发送 `git diff` 结果
+
+Visual 模式:
+  <leader>as   询问当前选区（弹出输入框）
+
+==============================================================================
+5. API                                                      *opencode-api*
+
+可直接调用底层函数: >lua
+  local actions = require("opencode.actions")
+  local cfg = require("opencode").config
+
+  actions.ask_function(cfg.process_name)
+  actions.ask_file(cfg.process_name)
+  actions.ask_selection(cfg.process_name)
+  actions.explain_function(cfg.process_name)
+  actions.fix_diagnostics(cfg.process_name)
+  actions.review_diff(cfg.process_name)
+
+  -- 直接发送任意文本
+  require("opencode.sender").send("Hello OpenCode!", cfg.process_name)
+<
+
+==============================================================================
+vim:tw=78:ts=8:ft=help:norl:

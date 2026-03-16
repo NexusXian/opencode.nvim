@@ -1,7 +1,7 @@
 -- opencode/actions.lua
 -- 所有 AI 操作的具体实现
 
-local sender = require("opencode_tmux.sender")
+local sender = require("opencode.sender")
 local M = {}
 
 --- 弹出输入框后将 context + 用户问题一起发送

@@ -17,7 +17,7 @@ M.config = {
 
 function M.setup(user_config)
   M.config = vim.tbl_deep_extend("force", M.config, user_config or {})
-  require("opencode_tmux.keymaps").setup(M.config)
+  require("opencode.keymaps").setup(M.config)
 end
 
 return M

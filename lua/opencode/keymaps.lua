@@ -1,7 +1,7 @@
 -- opencode/keymaps.lua
 -- 根据用户配置注册快捷键
 
-local actions = require("opencode_tmux.actions")
+local actions = require("opencode.actions")
 local M = {}
 
 local function map(mode, lhs, rhs, desc)

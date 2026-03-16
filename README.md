@@ -96,3 +96,100 @@ actions.review_diff(pn)
 ## License
 
 MIT
+
+---
+
+# English
+
+Send code context from Neovim (functions, files, selections, diagnostics, Git Diff) to **OpenCode** running in the same window via **tmux**.
+
+## Prerequisites
+
+- Neovim ≥ 0.9
+- [nvim-treesitter](https://github.com/nvim-treesitter/nvim-treesitter) (for function detection)
+- Neovim running in tmux, with OpenCode pane in the same window
+
+## Installation
+
+### lazy.nvim
+
+```lua
+{
+  "NexusXian/opencode.nvim",
+  dependencies = { "nvim-treesitter/nvim-treesitter" },
+  opts = {},   -- use default config or pass custom options
+}
+```
+
+### packer.nvim
+
+```lua
+use {
+  "NexusXian/opencode.nvim",
+  requires = { "nvim-treesitter/nvim-treesitter" },
+  config = function()
+    require("opencode").setup()
+  end,
+}
+```
+
+## Configuration
+
+```lua
+require("opencode").setup({
+  -- process name to match in tmux pane (grep -i, case-insensitive)
+  process_name = "OpenCode",
+
+  keymaps = {
+    ask_function  = "<leader>aq",  -- ask about current function (with input)
+    ask_file      = "<leader>aa",  -- ask about entire file (with input)
+    ask_selection = "<leader>as",  -- ask about selection (Visual mode, with input)
+    explain       = "<leader>ae",  -- quick explain function (no input needed)
+    fix_diag      = "<leader>ad",  -- fix diagnostic errors
+    review_diff   = "<leader>ag",  -- review Git Diff
+  },
+})
+```
+
+### Disable a specific keymap
+
+Set the key to `false`:
+
+```lua
+require("opencode").setup({
+  keymaps = {
+    review_diff = false,
+  },
+})
+```
+
+## Default Keymaps
+
+| Mode   | Keybinding    | Action                                    |
+|--------|---------------|-------------------------------------------|
+| Normal | `<leader>aq`  | Ask about current function (with input)  |
+| Normal | `<leader>aa`  | Ask about entire file (with input)       |
+| Visual | `<leader>as`  | Ask about selection (with input)          |
+| Normal | `<leader>ae`  | Quick explain current function            |
+| Normal | `<leader>ad`  | Send all diagnostic errors and ask to fix |
+| Normal | `<leader>ag`  | Send `git diff` and request review        |
+
+## How it works
+
+1. Find the pane matching `process_name` in the current tmux window via `pane_current_command`
+2. Write the constructed text to a temporary file
+3. Paste to the target pane using `tmux load-buffer` + `tmux paste-buffer`
+4. Send `Enter` to trigger OpenCode
+
+## Direct API calls
+
+```lua
+local actions = require("opencode.actions")
+local pn = require("opencode").config.process_name
+
+-- Send arbitrary text
+require("opencode.sender").send("Hello OpenCode!", pn)
+
+-- Call individual actions
+actions.review_diff(pn)
+```
